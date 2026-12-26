@@ -21,8 +21,11 @@ class AppConfig {
     defaultValue: 'http://localhost:8000',
   );
 
-  static const Duration apiConnectTimeout = Duration(seconds: 10);
-  static const Duration apiReceiveTimeout = Duration(seconds: 15);
+  // Allow the free-tier backend to wake up after inactivity. Dio's web
+  // adapter also uses connectTimeout as a time-to-first-byte limit, so
+  // both timeouts must cover the cold start.
+  static const Duration apiConnectTimeout = Duration(seconds: 120);
+  static const Duration apiReceiveTimeout = Duration(seconds: 120);
   // Soil report upload/OCR can legitimately take longer (Vol 7.13: OCR
   // <=5s, but multi-page real-world scans plus network latency warrant
   // headroom beyond the pure-processing budget).
