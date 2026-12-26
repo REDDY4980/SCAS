@@ -42,6 +42,7 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
   }
 
   void _submit() {
+    if (ref.read(authProvider) is AuthLoading) return;
     if (!_formKey.currentState!.validate()) return;
     ref.read(authProvider.notifier).login(
           identifier: _identifierController.text.trim(),
@@ -55,6 +56,12 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
     final isLoading = authState is AuthLoading;
     final s = ref.watch(appStringsProvider);
     final currentLanguage = ref.watch(localeProvider);
+    final loadingMessage = switch (currentLanguage) {
+      AppLanguage.en => 'Connecting to the server. If it was idle, startup may take up to 2 minutes. Please keep this screen open.',
+      AppLanguage.kn => 'ಸರ್ವರ್‌ಗೆ ಸಂಪರ್ಕಿಸಲಾಗುತ್ತಿದೆ. ಸರ್ವರ್ ನಿಷ್ಕ್ರಿಯವಾಗಿದ್ದರೆ ಪ್ರಾರಂಭವಾಗಲು 2 ನಿಮಿಷಗಳವರೆಗೆ ತೆಗೆದುಕೊಳ್ಳಬಹುದು. ದಯವಿಟ್ಟು ಈ ಪರದೆಯನ್ನು ತೆರೆದಿಡಿ.',
+      AppLanguage.hi => 'सर्वर से जुड़ रहे हैं। यदि सर्वर निष्क्रिय था, तो शुरू होने में 2 मिनट तक लग सकते हैं। कृपया यह स्क्रीन खुली रखें।',
+      AppLanguage.te => 'సర్వర్‌కు కనెక్ట్ అవుతోంది. సర్వర్ నిష్క్రియంగా ఉంటే ప్రారంభం కావడానికి 2 నిమిషాల వరకు పట్టవచ్చు. దయచేసి ఈ స్క్రీన్‌ను తెరిచి ఉంచండి.',
+    };
 
     return Scaffold(
       body: SafeArea(
@@ -140,6 +147,17 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
                 ],
                 const SizedBox(height: 12),
                 PrimaryButton(label: s.t('login'), onPressed: _submit, isLoading: isLoading),
+                if (isLoading) ...[
+                  const SizedBox(height: 12),
+                  Semantics(
+                    liveRegion: true,
+                    child: Text(
+                      loadingMessage,
+                      textAlign: TextAlign.center,
+                      style: GoogleFonts.poppins(color: AppColors.textSecondary, fontSize: 13),
+                    ),
+                  ),
+                ],
                 const SizedBox(height: 20),
                 Center(
                   child: Row(
